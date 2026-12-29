@@ -63,6 +63,7 @@ button[aria-pressed=true]{background:#ffb35c!important}
 .grid{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}.grid>main{grid-row:span 2}.grid>aside{min-width:0;grid-column:2}
 @media(min-width:1200px){.grid{grid-template-columns:minmax(0,2.3fr) minmax(0,1fr) minmax(0,1fr)}.grid>main{grid-row:auto}.grid>aside{grid-column:auto}}
 @media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}.grid>main,.grid>aside{grid-column:auto;grid-row:auto}}
+.acc{display:flex;gap:6px;margin-top:4px}.acc button{font-size:12px;padding:1px 8px;box-shadow:none}
 </style></head><body><div class="wrap">
 <div class="banner"><h1>✦ elar art stock ✦</h1><div id="temas"></div></div>
 <details class="win" open><summary><h2>categorías</h2></summary><div class="in cols" id="nav"></div></details>
@@ -72,7 +73,7 @@ button[aria-pressed=true]{background:#ffb35c!important}
 <div class="fila"><label>Diseños sin historial: imprimir <input id="obj" type="number" min="0" style="width:65px"></label><label><input id="solo" type="checkbox"> solo agotados</label></div>
 <div class="fila"><select id="fan" class="g" aria-label="Fandom"></select><select id="orden" class="g" aria-label="Orden"><option value="stock">Menos stock primero</option><option value="fandom">Agrupar por fandom</option></select></div><datalist id="fds"></datalist>
 <div class="conletras"><div class="hoja" id="lista"></div><div id="abc"></div></div><div class="fila" id="pag"></div>
-<div class="fila" style="margin-top:10px"><input id="nn" class="g" placeholder="Nombre del diseño nuevo"><input id="ns" class="g" placeholder="Fandom (opcional)" list="fds"><button id="add">Agregar</button></div>
+<div class="fila" style="margin-top:10px"><input id="nn" class="g" placeholder="Nombre del diseño nuevo"><input id="ns" class="g" placeholder="Fandom (opcional)" list="fds"><button id="add">Agregar</button><button id="undo">Recuperar último borrado</button></div>
 </div></details>
 <aside>
 <details class="win" open><summary><h2>resumen</h2></summary><div class="in" id="res"></div></details>
@@ -90,7 +91,7 @@ const KEY='elarart-stock',$=id=>document.getElementById(id);
 let S={s:{},t:{},n:[]};
 try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){$('msg').textContent='No se pudo guardar. Usá “Guardar copia”.'}};
-const items=c=>DATA[c].concat(S.n.filter(x=>x.c===c));
+const items=c=>DATA[c].concat(S.n.filter(x=>x.c===c)).filter(x=>!(S.del??=[]).includes(x.id)).map(x=>(S.nom??={})[x.id]?{...x,n:S.nom[x.id]}:x);
 const stock=i=>S.s[i.id]??i.q, obj=c=>S.t[c]??5, habia=i=>(S.h??={})[i.id]??HABIA[i.id], falta=(i,c)=>stock(i)>0?0:habia(i)!=null?habia(i)+1:obj(c);
 const el=(t,txt,cls)=>{const e=document.createElement(t);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e};
 const G={"acrilico": ["charms normales", "llaveros shaker", "llaveros normales", "standees holo", "charms holo", "gacha nor 5cm", "llaveros match 5 cm", "standees", "palito"], "papel": ["stickers 7", "stickers 7 holo", "memopads", "señaladores", "señaladores holográficos", "planchas", "prints a5", "polaroids", "cuadradas11", "photocards", "libro para colorear"], "tela": ["bolsitas"], "pins": ["pins 5.5 holo", "pins 5.5 normales", "pins 3.8 holo", "pin 3.8 normal"]};
@@ -124,7 +125,11 @@ function lista(){
   const pinta=()=>{tag.textContent=habia(i)!=null?habia(i)+1:obj(c)};
   const b=(t,n)=>{const x=el('button',t);x.setAttribute('aria-label',(n<0?'Restar ':'Sumar ')+i.n);x.onclick=()=>set(stock(i)+n);return x};
   inp.onchange=()=>set(inp.value);pinta();const hi=el('input');hi.type='number';hi.min=0;hi.value=habia(i)??'';hi.setAttribute('aria-label','Había de '+i.n);hi.onchange=()=>{(S.h??={})[i.id]=Math.max(0,parseInt(hi.value)||0);save();todo()};
-  const ctr=el('span',null,'hay');ctr.append(b('−',-1),inp,b('+',1));if(!stock(i))r.classList.add('cero');if(vd)d.append(el('small','vendidos: '+vd));r.append(cod,fi,d,hi,ctr,tag);$('lista').append(r)});
+  const ctr=el('span',null,'hay');ctr.append(b('−',-1),inp,b('+',1));if(!stock(i))r.classList.add('cero');if(vd)d.append(el('small','vendidos: '+vd));const acc=el('span',null,'acc'),ed=el('button','✎ editar'),del=el('button','🗑 borrar');
+  ed.setAttribute('aria-label','Editar nombre de '+i.n);del.setAttribute('aria-label','Borrar '+i.n);
+  ed.onclick=()=>{const t=el('input');t.value=i.n;t.setAttribute('aria-label','Nuevo nombre');const ok=el('button','Guardar'),g=()=>{const v=t.value.trim();if(v)(S.nom??={})[i.id]=v;save();todo()};ok.onclick=g;t.onkeydown=e=>{if(e.key==='Enter')g();if(e.key==='Escape')lista()};d.replaceChildren(t,ok);t.focus()};
+  del.onclick=()=>{if(!del.dataset.si){del.dataset.si=1;del.textContent='¿Seguro? Tocá de nuevo';setTimeout(()=>{delete del.dataset.si;del.textContent='🗑 borrar'},3000);return}(S.del??=[]).push(i.id);save();todo()};
+  acc.append(ed,del);d.append(acc);r.append(cod,fi,d,hi,ctr,tag);$('lista').append(r)});
  if(!todos.length)$('lista').append(el('p','No hay diseños con ese filtro. Probá con “todas” o cambiá el fandom.'));
  const nav=(t,n)=>{const x=el('button',t);x.disabled=pag+n<0||pag+n>=total;x.onclick=()=>{pag+=n;lista();$('tit').scrollIntoView()};return x};
  $('pag').replaceChildren(nav('Anterior',-1),el('span',`Página ${pag+1} de ${total}`),nav('Siguiente',1));
@@ -157,6 +162,7 @@ function totales(){
 const todo=()=>{lista();totales()};
 $('q').oninput=$('solo').onchange=$('fan').onchange=$('orden').onchange=()=>{pag=0;lista()};
 $('obj').onchange=e=>{S.t[$('cat').value]=Math.max(0,parseInt(e.target.value)||0);save();todo()};
+$('undo').onclick=()=>{if((S.del??=[]).pop()){save();todo()}};
 $('add').onclick=()=>{const n=$('nn').value.trim();if(!n)return $('nn').focus();S.n.push({id:'new'+Date.now(),c:$('cat').value,n,se:$('ns').value.trim(),k:'',q:0});$('nn').value=$('ns').value='';save();todo()};
 function bajar(name,text){const a=el('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/plain'}));a.download=name;a.click()}
 $('copiar').onclick=e=>navigator.clipboard.writeText(pendientes().map(x=>`${x.f} × ${x.i.n} (${x.c})`).join('\n')).then(()=>{e.target.textContent='Copiada';setTimeout(()=>e.target.textContent='Copiar lista',1500)});
