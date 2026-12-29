@@ -59,7 +59,7 @@ button[aria-pressed=true]{background:#ffb35c!important}
 <div class="grid">
 <details class="win" open><summary><h2>conteo de stock</h2></summary><div class="in">
 <div class="fila"><input id="cat" type="hidden"><h2 id="tit" class="g"></h2><input id="q" class="g" type="search" placeholder="Buscar nombre, serie o código"></div>
-<div class="fila"><label>Quiero tener <input id="obj" type="number" min="0" style="width:65px"> de cada uno</label><label><input id="solo" type="checkbox"> solo los que faltan</label></div>
+<div class="fila"><label>Si se agota, imprimir <input id="obj" type="number" min="0" style="width:65px"></label><label><input id="solo" type="checkbox"> solo agotados</label></div>
 <div class="fila"><select id="fan" class="g" aria-label="Fandom"></select></div><datalist id="fds"></datalist>
 <div class="conletras"><div class="hoja" id="lista"></div><div id="abc"></div></div><div class="fila" id="pag"></div>
 <div class="fila" style="margin-top:10px"><input id="nn" class="g" placeholder="Nombre del diseño nuevo"><input id="ns" class="g" placeholder="Fandom (opcional)" list="fds"><button id="add">Agregar</button></div>
@@ -79,7 +79,7 @@ let S={s:{},t:{},n:[]};
 try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){$('msg').textContent='No se pudo guardar. Usá “Guardar copia”.'}};
 const items=c=>DATA[c].concat(S.n.filter(x=>x.c===c));
-const stock=i=>S.s[i.id]??i.q, obj=c=>S.t[c]??5, falta=(i,c)=>Math.max(0,obj(c)-stock(i));
+const stock=i=>S.s[i.id]??i.q, obj=c=>S.t[c]??5, falta=(i,c)=>stock(i)>0?0:obj(c);
 const el=(t,txt,cls)=>{const e=document.createElement(t);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e};
 const G={"acrilico": ["charms normales", "llaveros shaker", "llaveros normales", "standees holo", "charms holo", "gacha nor 5cm", "llaveros match 5 cm", "standees", "palito"], "papel": ["stickers 7", "stickers 7 holo", "memopads", "señaladores", "señaladores holográficos", "planchas", "prints a5", "polaroids", "cuadradas11", "photocards", "libro para colorear"], "tela": ["bolsitas"], "pins": ["pins 5.5 holo", "pins 5.5 normales", "pins 3.8 holo", "pin 3.8 normal"]};
 Object.values(G).flat().forEach(c=>DATA[c]??=[]);
@@ -109,7 +109,7 @@ function lista(){
   fi.setAttribute('list','fds');fi.value=fd==='sin fandom'?'':fd;fi.placeholder='poner fandom';fi.setAttribute('aria-label','Fandom de '+i.n);fi.onchange=()=>{S.f[i.id]=fi.value;save();todo()};d.append(fi);
   inp.type='number';inp.min=0;inp.value=stock(i);inp.setAttribute('aria-label','Stock de '+i.n);
   const set=v=>{S.s[i.id]=Math.max(0,parseInt(v)||0);inp.value=S.s[i.id];pinta();save();totales()};
-  const pinta=()=>{const f=falta(i,c);tag.textContent=f?'imprimir '+f:'listo ★'};
+  const pinta=()=>{const f=falta(i,c);tag.textContent=f?'imprimir '+f:'en stock ★'};
   const b=(t,n)=>{const x=el('button',t);x.setAttribute('aria-label',(n<0?'Restar ':'Sumar ')+i.n);x.onclick=()=>set(stock(i)+n);return x};
   inp.onchange=()=>set(inp.value);pinta();r.append(d,tag,b('−',-1),inp,b('+',1));$('lista').append(r)});
  if(!todos.length)$('lista').append(el('p','No hay diseños con ese filtro. Probá con “todas” o cambiá el fandom.'));
