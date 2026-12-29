@@ -58,7 +58,11 @@ button[aria-pressed=true]{background:#ffb35c!important}
 .hoja .item{display:grid;grid-template-columns:minmax(0,1fr) 58px 124px 66px;gap:6px;align-items:center}.hoja .item>div{flex:none}.hoja .item input[type=number]{width:100%;min-width:0;padding:4px}.hay{display:flex;gap:3px}.hay button{padding:4px 9px}.hay input{flex:1}.hoja .item .tag{font-size:18px;font-weight:800;text-align:center}.cab{text-align:center;border-bottom:2px solid var(--l)}
 @media(max-width:600px){.hoja .item{grid-template-columns:1fr 1.8fr 1fr}.hoja .item>div,.cab b:first-child{grid-column:1/-1}}
 .grid{grid-template-columns:minmax(0,1fr)}.hoja .item{grid-template-columns:60px 130px minmax(0,1fr) 54px 124px 62px}.hoja .item input.fd{max-width:100%}.cod{font-size:13px;text-align:center}.hoja .item.cero{background:#ffe3c4}
-@media(max-width:700px){.hoja .item{grid-template-columns:1fr 1.8fr 1fr}.hoja .item>div,.hoja .item input.fd{grid-column:1/-1}.cod{grid-column:1/-1;text-align:left}.cab b:nth-child(-n+3){display:none}}
+@container (max-width:580px){.hoja .item{grid-template-columns:1fr 1.8fr 1fr}.hoja .item>div,.hoja .item input.fd{grid-column:1/-1}.cod{grid-column:1/-1;text-align:left}.cab b:nth-child(-n+3){display:none}}
+.wrap{max-width:1500px}.hoja{container-type:inline-size}
+.grid{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}.grid>main{grid-row:span 2}.grid>aside{min-width:0;grid-column:2}
+@media(min-width:1200px){.grid{grid-template-columns:minmax(0,2.3fr) minmax(0,1fr) minmax(0,1fr)}.grid>main{grid-row:auto}.grid>aside{grid-column:auto}}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}.grid>main,.grid>aside{grid-column:auto;grid-row:auto}}
 </style></head><body><div class="wrap">
 <div class="banner"><h1>✦ elar art stock ✦</h1><div id="temas"></div></div>
 <details class="win" open><summary><h2>categorías</h2></summary><div class="in cols" id="nav"></div></details>
@@ -73,7 +77,7 @@ button[aria-pressed=true]{background:#ffb35c!important}
 <aside>
 <details class="win" open><summary><h2>resumen</h2></summary><div class="in" id="res"></div></details>
 <details class="win" open><summary><h2>para imprimir</h2></summary><div class="in"><div class="scroll" id="imp"></div><div class="fila"><button id="copiar">Copiar lista</button><button id="csv">Descargar CSV</button></div></div></details>
-<details class="win" open><summary><h2>movimiento de ventas</h2></summary><div class="in"><div id="ven"></div><div class="fila" style="margin-top:8px"><button id="vcsv">Descargar ventas CSV</button></div></div></details>
+</aside><aside><details class="win" open><summary><h2>movimiento de ventas</h2></summary><div class="in"><div id="ven"></div><div class="fila" style="margin-top:8px"><button id="vcsv">Descargar ventas CSV</button></div></div></details>
 <details class="win"><summary><h2>to do</h2></summary><div class="in"><div class="fila"><input id="tn" class="g" placeholder="Nueva tarea"><button id="tadd">Agregar</button></div><div id="tareas"></div></div></details>
 <details class="win"><summary><h2>notas</h2></summary><div class="in"><textarea id="notas" aria-label="Notas" placeholder="Pedidos, ideas, ferias, proveedores..."></textarea></div></details>
 <details class="win"><summary><h2>respaldo</h2></summary><div class="in"><div class="fila"><button id="exp">Guardar copia</button><label>Cargar copia <input id="file" type="file" accept=".json" style="max-width:100%"></label></div><small id="msg">Los cambios se guardan en este navegador.</small></div></details>
